@@ -4915,7 +4915,13 @@ def main():
     global config, _started_by_main
 
     # Load .env file (SAP_USER, SAP_PASSWORD, SAP_CLIENT, SAP_LANGUAGE)
-    load_dotenv()
+    # Per-instance override: SAP_ENV_FILE points at this MCP instance's own secret file.
+    # Falls back to the default .env lookup when SAP_ENV_FILE is not set.
+    _env_file = os.environ.get("SAP_ENV_FILE")
+    if _env_file:
+        load_dotenv(dotenv_path=os.path.abspath(_env_file))
+    else:
+        load_dotenv()
 
     parser = argparse.ArgumentParser(description="MCP Server for SAP GUI")
     parser.add_argument("--read-only", action="store_true",
